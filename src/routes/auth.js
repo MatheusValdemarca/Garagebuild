@@ -26,11 +26,15 @@ router.post('/register', async (req, res) => {
   if (!nome || !emailLimpo || !password) {
     return res.status(400).json({ erro: 'Nome, e-mail e senha são obrigatórios.' });
   }
-  if (!EMAIL_VALIDO.test(emailLimpo)) {
-    return res.status(400).json({ erro: 'E-mail inválido.' });
+  if (nome.length < 2 || nome.length > 80) {
+    return res.status(400).json({ erro: 'O nome deve ter entre 2 e 80 caracteres.' });
   }
-  if (typeof password !== 'string' || password.length < 6) {
-    return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres.' });
+  if (emailLimpo.length > 120 || !EMAIL_VALIDO.test(emailLimpo)) {
+    return res.status(400).json({ erro: 'E-mail inválido (máximo de 120 caracteres).' });
+  }
+  // bcrypt ignora o que passar de 72 bytes, então travamos o máximo em 72 caracteres
+  if (typeof password !== 'string' || password.length < 6 || password.length > 72) {
+    return res.status(400).json({ erro: 'A senha deve ter entre 6 e 72 caracteres.' });
   }
 
   const jaExiste = db.prepare('SELECT id FROM users WHERE email = ?').get(emailLimpo);
@@ -61,6 +65,10 @@ router.post('/login', async (req, res) => {
 
   if (!emailLimpo || typeof password !== 'string' || !password) {
     return res.status(400).json({ erro: 'E-mail e senha são obrigatórios.' });
+  }
+
+  if (emailLimpo.length > 120 || password.length > 72) {
+    return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
   }
 
   const usuario = db.prepare('SELECT * FROM users WHERE email = ?').get(emailLimpo);

@@ -17,8 +17,8 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Permite que o servidor entenda JSON enviado no corpo das requisições
-app.use(express.json());
+// Permite ler JSON e limita o tamanho do corpo para impedir payloads gigantes (413)
+app.use(express.json({ limit: '50kb' }));
 
 // Permite ler os cookies da requisição em req.cookies
 app.use(cookieParser());

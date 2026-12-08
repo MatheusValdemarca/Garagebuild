@@ -10,6 +10,11 @@ function tratadorDeErros(err, req, res, next) {
     return res.status(400).json({ erro: 'JSON inválido no corpo da requisição.' });
   }
 
+  // Corpo da requisição maior que o limite configurado em express.json -> 413
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ erro: 'Os dados enviados excedem o tamanho máximo permitido.' });
+  }
+
   console.error(err); // o detalhe do erro fica só no terminal do servidor
   res.status(500).json({ erro: 'Erro interno do servidor.' });
 }
