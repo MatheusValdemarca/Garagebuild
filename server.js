@@ -6,6 +6,8 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const db = require('./database/db'); // abre o banco e cria/popula as tabelas
 const authRoutes = require('./src/routes/auth');
+const partsRoutes = require('./src/routes/parts');
+const buildsRoutes = require('./src/routes/builds');
 const { rotaNaoEncontrada, tratadorDeErros } = require('./src/middlewares/errorHandler');
 
 // Sem JWT_SECRET não dá para assinar tokens: melhor parar logo
@@ -41,6 +43,10 @@ app.get('/api/health', (req, res) => {
 
 // Rotas de autenticação
 app.use('/api/auth', authRoutes);
+
+// Catálogo de peças e projetos (builds)
+app.use('/api/parts', partsRoutes);
+app.use('/api/builds', buildsRoutes);
 
 // Estes dois SEMPRE por último: 404 para rotas /api inexistentes e o tratador global de erros
 app.use('/api', rotaNaoEncontrada);
