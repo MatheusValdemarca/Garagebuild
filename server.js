@@ -42,9 +42,6 @@ app.get('/api/health', (req, res) => {
 // Rotas de autenticação
 app.use('/api/auth', authRoutes);
 
-// ROTAS TEMPORÁRIAS DE TESTE (apague esta linha e o arquivo src/routes/teste.js depois de testar)
-app.use('/api/teste', require('./src/routes/teste'));
-
 // Estes dois SEMPRE por último: 404 para rotas /api inexistentes e o tratador global de erros
 app.use('/api', rotaNaoEncontrada);
 app.use(tratadorDeErros);
