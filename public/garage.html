@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GarageBuild — Minha Garagem</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">Garage<span>Build</span></a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="/">Catálogo</a>
+        <a href="/garage.html" id="nav-garagem" class="ativo">Minha Garagem</a>
+        <a href="/admin.html" id="nav-admin" class="oculto">Painel Admin</a>
+      </nav>
+      <div id="nav-usuario" class="nav-user"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>Minha Garagem</h1>
+      <p>Cadastre seus carros, reserve peças reais do estoque da oficina e acompanhe o orçamento.</p>
+    </section>
+
+    <div id="alerta-garagem" class="alerta oculto" role="alert"></div>
+
+    <!-- Formulário para criar novo projeto -->
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <h2>Novo Projeto</h2>
+      <form id="form-novo-projeto">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="car-model">Modelo do carro</label>
+            <input id="car-model" type="text" required minlength="2" maxlength="80" placeholder="Ex.: VW Gol G3 2002">
+          </div>
+          <div class="form-group">
+            <label for="engine">Motor</label>
+            <input id="engine" type="text" required minlength="2" maxlength="80" placeholder="Ex.: AP 1.8 8v">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="goal">Objetivo (opcional)</label>
+          <input id="goal" type="text" maxlength="300" placeholder="Ex.: Montar kit turbo de rua com 250 cv">
+        </div>
+        <button type="submit" class="btn btn-primary">Criar projeto</button>
+      </form>
+    </section>
+
+    <!-- Lista de projetos do usuário -->
+    <section aria-label="Meus projetos" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 0.8rem;">Meus Projetos</h2>
+      <div id="lista-projetos" class="grid">
+        <p class="muted">Carregando projetos...</p>
+      </div>
+    </section>
+
+    <!-- Painel de detalhes do projeto selecionado -->
+    <section id="painel-detalhe" class="card oculto" aria-label="Detalhes do projeto">
+      <div class="card-top">
+        <h2 id="detalhe-titulo">Projeto</h2>
+        <span id="detalhe-status" class="badge"></span>
+      </div>
+      <p id="detalhe-info" class="muted"></p>
+
+      <!-- Editar dados do carro (PUT /api/builds/:id) -->
+      <details style="margin: 0.5rem 0;">
+        <summary style="cursor: pointer; font-weight: 600;">Editar dados do carro</summary>
+        <form id="form-editar-projeto" style="margin-top: 0.8rem;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-car-model">Modelo do carro</label>
+              <input id="edit-car-model" type="text" required minlength="2" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="edit-engine">Motor</label>
+              <input id="edit-engine" type="text" required minlength="2" maxlength="80">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-goal">Objetivo (opcional)</label>
+            <input id="edit-goal" type="text" maxlength="300">
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Salvar alterações</button>
+        </form>
+      </details>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 0.5rem 0;">
+
+      <!-- Reservar peça (POST /api/builds/:id/parts) -->
+      <h3>Reservar Peça do Catálogo</h3>
+      <form id="form-reservar-peca" class="form-row" style="align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="select-peca">Peça</label>
+          <select id="select-peca" required></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="qtd-peca">Quantidade</label>
+          <input id="qtd-peca" type="number" min="1" max="1000" value="1" required>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Reservar peça</button>
+        </div>
+      </form>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0;">
+
+      <!-- Lista de peças já reservadas no projeto -->
+      <h3>Peças Reservadas</h3>
+      <div id="lista-pecas-projeto"></div>
+
+      <div class="card-top" style="margin-top: 0.75rem;">
+        <p class="price">Orçamento total: <span id="detalhe-total">R$ 0,00</span></p>
+        <button type="button" id="btn-excluir-projeto" class="btn btn-danger btn-sm">
+          Excluir projeto
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    GarageBuild — Oficina de Preparação Automotiva
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/garage.js"></script>
+</body>
+</html>
