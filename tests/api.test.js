@@ -84,17 +84,17 @@ describe('GarageBuild — Testes Automatizados da API', () => {
     const res = await api('/api/health');
     assert.equal(res.status, 200);
     assert.equal(res.dados.status, 'ok');
-    assert.equal(res.dados.banco.pecas, 8);
+    assert.equal(res.dados.banco.pecas, 18);
   });
 
-  it('2. GET /api/parts lista 8 peças e filtra por categoria (200 e 400)', async () => {
+  it('2. GET /api/parts lista 18 peças e filtra por categoria (200 e 400)', async () => {
     const todas = await api('/api/parts');
     assert.equal(todas.status, 200);
-    assert.equal(todas.dados.length, 8);
+    assert.equal(todas.dados.length, 18);
 
     const turbo = await api('/api/parts?category=Turbo');
     assert.equal(turbo.status, 200);
-    assert.equal(turbo.dados.length, 2);
+    assert.equal(turbo.dados.length, 4);
 
     const invalida = await api('/api/parts?category=Pintura');
     assert.equal(invalida.status, 400);

@@ -26,7 +26,7 @@ Garagebuild/
 ├── database/
 │   ├── db.js               # Conexão SQLite, criação automática de tabelas e seed inicial
 │   ├── schema.sql          # Definição relacional das tabelas e constraints
-│   └── seed.sql            # Dados iniciais (admin, cliente, 8 peças e 1 projeto)
+│   └── seed.sql            # Dados iniciais (admin, cliente, 18 peças e 1 projeto)
 ├── public/
 │   ├── index.html          # Catálogo público de peças com filtro por categoria
 │   ├── login.html          # Tela de login e cadastro de clientes

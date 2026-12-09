@@ -17,7 +17,17 @@ INSERT INTO parts (id, name, category, price, stock) VALUES
   (5, 'Bicos Injetores 550cc (jogo de 4)',         'Injeção',   1450.00, 6),
   (6, 'Rail de Combustível com Regulador',         'Injeção',    690.00, 0),
   (7, 'Coilover Regulável (jogo de 4)',            'Suspensão', 5200.00, 2),
-  (8, 'Kit de Freio Dianteiro 4 Pistões',          'Freios',    3800.00, 1);
+  (8, 'Kit de Freio Dianteiro 4 Pistões',          'Freios',    3800.00, 1),
+  (9, 'Válvula Blow-off Esportiva',                'Turbo',      780.00, 6),
+  (10, 'Downpipe Inox 3 polegadas',                'Turbo',     1250.00, 3),
+  (11, 'Junta do Cabeçote Multicamada',            'Motor',      420.00, 8),
+  (12, 'Velas de Ignição Iridium (jogo de 4)',     'Motor',      290.00, 12),
+  (13, 'Bomba de Combustível Alta Vazão 255 L/h',  'Injeção',    560.00, 5),
+  (14, 'Módulo de Injeção Programável',            'Injeção',   3200.00, 2),
+  (15, 'Barra Estabilizadora Reforçada',           'Suspensão',  980.00, 4),
+  (16, 'Molas Esportivas Rebaixadas (jogo de 4)',  'Suspensão', 1450.00, 6),
+  (17, 'Pastilhas de Freio Cerâmicas (jogo)',      'Freios',     520.00, 10),
+  (18, 'Flexíveis de Freio em Aço Trançado (jogo)','Freios',     340.00, 9);
 
 INSERT INTO builds (id, user_id, car_model, engine, goal, status) VALUES
   (1, 2, 'Chevrolet Celta 2010', '1.0 VHC 8v', 'Turbinar para chegar perto de 200 cv', 'planejando');
