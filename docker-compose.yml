@@ -1,0 +1,17 @@
+services:
+  garagebuild:
+    build: .
+    container_name: garagebuild-app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: "development"
+      JWT_SECRET: "${JWT_SECRET:-troque-esta-chave-secreta-em-producao}"
+      DB_PATH: "/app/data/garagebuild.db"
+    volumes:
+      - garagebuild_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  garagebuild_data:
