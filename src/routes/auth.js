@@ -10,11 +10,13 @@ const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UM_DIA = 24 * 60 * 60 * 1000;
 
 // Configurações de segurança do cookie
-const opcoesDoCookie = {
-  httpOnly: true,                                // JavaScript do navegador não consegue ler
-  sameSite: 'lax',                               // ajuda a evitar ataques CSRF
-  secure: process.env.NODE_ENV === 'production'  // só HTTPS em produção
-};
+function opcoesDoCookie(req) {
+  return {
+    httpOnly: true,                                              // JavaScript do navegador não consegue ler
+    sameSite: 'lax',                                             // ajuda a evitar ataques CSRF
+    secure: req.secure || process.env.NODE_ENV === 'production'  // exige HTTPS quando a conexão é segura
+  };
+}
 
 // POST /api/auth/register -> cria um usuário comum (cliente)
 router.post('/register', async (req, res) => {
@@ -85,7 +87,7 @@ router.post('/login', async (req, res) => {
     { expiresIn: '1d' }
   );
 
-  res.cookie('token', token, { ...opcoesDoCookie, maxAge: UM_DIA });
+  res.cookie('token', token, { ...opcoesDoCookie(req), maxAge: UM_DIA });
 
   res.status(200).json({
     id: usuario.id,
@@ -97,7 +99,7 @@ router.post('/login', async (req, res) => {
 
 // POST /api/auth/logout -> apaga o cookie
 router.post('/logout', (req, res) => {
-  res.clearCookie('token', opcoesDoCookie);
+  res.clearCookie('token', opcoesDoCookie(req));
   res.status(200).json({ mensagem: 'Logout realizado com sucesso.' });
 });
 

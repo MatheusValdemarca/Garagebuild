@@ -3,6 +3,8 @@ require('dotenv').config();
 
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const fs = require('fs');
+const https = require('https');
 const path = require('path');
 const db = require('./database/db'); // abre o banco e cria/popula as tabelas
 const authRoutes = require('./src/routes/auth');
@@ -17,6 +19,8 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
+// Permite reconhecer HTTPS quando a aplicação roda atrás de proxy (ex.: Render)
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // Permite ler JSON e limita o tamanho do corpo para impedir payloads gigantes (413)
@@ -52,6 +56,24 @@ app.use('/api/builds', buildsRoutes);
 app.use('/api', rotaNaoEncontrada);
 app.use(tratadorDeErros);
 
-app.listen(PORT, () => {
-  console.log(`GarageBuild rodando em http://localhost:${PORT}`);
-});
+const caminhoChave = path.join(__dirname, 'certs', 'localhost-key.pem');
+const caminhoCertificado = path.join(__dirname, 'certs', 'localhost.pem');
+const usarHttpsLocal =
+  process.env.DISABLE_HTTPS !== 'true' &&
+  fs.existsSync(caminhoChave) &&
+  fs.existsSync(caminhoCertificado);
+
+if (usarHttpsLocal) {
+  const opcoesTls = {
+    key: fs.readFileSync(caminhoChave),
+    cert: fs.readFileSync(caminhoCertificado)
+  };
+
+  https.createServer(opcoesTls, app).listen(PORT, () => {
+    console.log(`GarageBuild rodando com HTTPS em https://localhost:${PORT}`);
+  });
+} else {
+  app.listen(PORT, () => {
+    console.log(`GarageBuild rodando em http://localhost:${PORT}`);
+  });
+}

@@ -60,7 +60,8 @@ describe('GarageBuild — Testes Automatizados da API', () => {
         PORT: String(PORTA_TESTE),
         NODE_ENV: 'test',
         JWT_SECRET: 'segredo-exclusivo-para-testes-automatizados',
-        DB_PATH: BANCO_TESTE
+        DB_PATH: BANCO_TESTE,
+        DISABLE_HTTPS: 'true'
       },
       stdio: ['ignore', 'pipe', 'pipe']
     });

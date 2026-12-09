@@ -162,3 +162,6 @@ database/*.db
 database/*.db-shm
 database/*.db-wal
 database/*.sqlite
+
+# Certificados HTTPS locais (nunca enviar chave privada para o Git)
+certs/
