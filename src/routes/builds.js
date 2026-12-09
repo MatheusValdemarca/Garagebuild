@@ -77,6 +77,49 @@ const excluirProjeto = db.transaction((projetoId) => {
   db.prepare('DELETE FROM builds WHERE id = ?').run(projetoId);
 });
 
+
+// Reservar peça: confere o estoque, desconta e registra a reserva, tudo numa transação
+const QUANTIDADE_MAXIMA = 1000;
+
+const reservarPeca = db.transaction((projetoId, pecaId, quantidade) => {
+  const peca = db.prepare('SELECT stock FROM parts WHERE id = ?').get(pecaId);
+  if (!peca) {
+    return { codigo: 404, erro: 'Peça não encontrada.' };
+  }
+  if (peca.stock < quantidade) {
+    return { codigo: 409, erro: `Estoque insuficiente. Disponível: ${peca.stock}.` };
+  }
+
+  // 1) desconta do estoque
+  db.prepare('UPDATE parts SET stock = stock - ? WHERE id = ?').run(quantidade, pecaId);
+
+  // 2) registra no projeto (se a peça já estava no projeto, soma a quantidade)
+  const jaReservada = db
+    .prepare('SELECT id FROM build_parts WHERE build_id = ? AND part_id = ?')
+    .get(projetoId, pecaId);
+
+  if (jaReservada) {
+    db.prepare('UPDATE build_parts SET quantity = quantity + ? WHERE id = ?').run(quantidade, jaReservada.id);
+  } else {
+    db.prepare('INSERT INTO build_parts (build_id, part_id, quantity) VALUES (?, ?, ?)')
+      .run(projetoId, pecaId, quantidade);
+  }
+
+  return { ok: true };
+});
+
+// Remover peça do projeto: devolve a quantidade ao estoque e apaga a reserva, numa transação
+const devolverPeca = db.transaction((projetoId, pecaId) => {
+  const reserva = db
+    .prepare('SELECT id, quantity FROM build_parts WHERE build_id = ? AND part_id = ?')
+    .get(projetoId, pecaId);
+  if (!reserva) return false;
+
+  db.prepare('UPDATE parts SET stock = stock + ? WHERE id = ?').run(reserva.quantity, pecaId);
+  db.prepare('DELETE FROM build_parts WHERE id = ?').run(reserva.id);
+  return true;
+});
+
 // ---------- rotas ----------
 
 // GET /api/builds?status=planejando -> cliente vê os seus; admin vê todos
@@ -163,6 +206,37 @@ router.patch('/:id/status', apenasAdmin, carregarProjeto, (req, res) => {
 // DELETE /api/builds/:id -> exclui o projeto e devolve as peças ao estoque (só o dono)
 router.delete('/:id', carregarProjeto, apenasDono, (req, res) => {
   excluirProjeto(req.build.id);
+  res.status(204).end();
+});
+
+// POST /api/builds/:id/parts -> reserva uma peça no projeto (só o dono)
+router.post('/:id/parts', carregarProjeto, apenasDono, (req, res) => {
+  const { part_id, quantity } = req.body || {};
+
+  if (!Number.isInteger(part_id) || part_id <= 0) {
+    return res.status(400).json({ erro: 'part_id deve ser um número inteiro positivo.' });
+  }
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > QUANTIDADE_MAXIMA) {
+    return res.status(400).json({ erro: `A quantidade deve ser um número inteiro entre 1 e ${QUANTIDADE_MAXIMA}.` });
+  }
+
+  const resultado = reservarPeca(req.build.id, part_id, quantity);
+  if (resultado.erro) {
+    return res.status(resultado.codigo).json({ erro: resultado.erro });
+  }
+
+  res.status(201).json(detalharProjeto(req.build));
+});
+
+// DELETE /api/builds/:id/parts/:partId -> remove a peça do projeto e devolve ao estoque (só o dono)
+router.delete('/:id/parts/:partId', carregarProjeto, apenasDono, (req, res) => {
+  const pecaId = idValido(req.params.partId);
+  if (!pecaId) return res.status(400).json({ erro: 'ID da peça inválido.' });
+
+  if (!devolverPeca(req.build.id, pecaId)) {
+    return res.status(404).json({ erro: 'Essa peça não está reservada neste projeto.' });
+  }
+
   res.status(204).end();
 });
 
