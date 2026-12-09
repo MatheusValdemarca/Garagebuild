@@ -129,6 +129,16 @@ O banco SQLite é criado e populado automaticamente na primeira execução a par
 
 ---
 
+## Decisões Técnicas
+
+- **SQLite com `better-sqlite3`:** não precisa instalar servidor de banco, o banco é um arquivo e o SQL é puro. A API síncrona simplifica as transações. Limitação: no plano gratuito do Render o disco é temporário, então o banco volta ao seed ao reiniciar.
+- **JWT em cookie `HttpOnly`:** o JavaScript da página não consegue ler o token, o que reduz o risco de roubo por XSS. `SameSite=Lax` ajuda contra CSRF e `Secure` exige HTTPS em produção.
+- **Validação em três camadas:** o HTML ajuda o usuário (`required`, `maxlength`), o servidor aplica a regra de verdade (`400`) e o banco tem `CHECK`/`UNIQUE` como última barreira.
+- **Transações no estoque:** reservar, devolver e excluir projeto alteram duas tabelas. O `db.transaction` garante "tudo ou nada".
+- **`409 Conflict`:** usado quando o pedido é válido, mas conflita com o estado atual (estoque insuficiente ou peça reservada que não pode ser apagada).
+- **Permissões:** o admin gerencia o catálogo e o status, mas não edita nem exclui projetos de clientes (`apenasDono`).
+- **Frontend sem framework:** HTML, CSS e JavaScript puro com `fetch`, conforme o nível da disciplina.
+
 ## Como Executar Localmente
 
 ### Pré-requisitos
@@ -136,7 +146,7 @@ O banco SQLite é criado e populado automaticamente na primeira execução a par
 
 ### 1. Instalar dependências e configurar ambiente
 ```bash
-git clone [https://github.com/MatheusValdemarca/Garagebuild.git](https://github.com/MatheusValdemarca/Garagebuild.git)
+git clone https://github.com/MatheusValdemarca/Garagebuild.git
 cd Garagebuild
 npm install
 cp .env.example .env
