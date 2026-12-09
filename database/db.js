@@ -2,8 +2,9 @@ const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
-// Abre (ou cria) o arquivo do banco de dados
-const db = new Database(path.join(__dirname, 'garagebuild.db'));
+// Usa DB_PATH se estiver rodando testes; no uso normal abre o garagebuild.db
+const caminhoBanco = process.env.DB_PATH || path.join(__dirname, 'garagebuild.db');
+const db = new Database(caminhoBanco);
 
 // O SQLite só respeita chaves estrangeiras se isso for ligado em cada conexão
 db.pragma('foreign_keys = ON');
