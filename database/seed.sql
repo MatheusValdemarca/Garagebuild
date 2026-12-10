@@ -30,7 +30,30 @@ INSERT INTO parts (id, name, category, price, stock) VALUES
   (18, 'Flexíveis de Freio em Aço Trançado (jogo)','Freios',     340.00, 9);
 
 INSERT INTO builds (id, user_id, car_model, engine, goal, status) VALUES
-  (1, 2, 'Chevrolet Celta 2010', '1.0 VHC 8v', 'Turbinar para chegar perto de 200 cv', 'planejando');
+  (1, 2, 'Chevrolet Celta 2010',           '1.0 VHC 8v',            'Turbinar para chegar perto de 200 cv',                 'planejando'),
+  (2, 1, 'Volkswagen Santana 2003',        'AP 2.0 8v',             'Kit turbo de rua bem acertado com injeção programável', 'em_montagem'),
+  (3, 1, 'Toyota Corolla 2011',            '2.0 Dual VVT-i 16V',    'Acerto fino de suspensão, freios e resposta de motor',  'concluido'),
+  (4, 1, 'Chevrolet Omega CD 1995',        '4.1 Powertech C41GE',   'Restauração mecânica e preparação aspirada de rua',     'planejando'),
+  (5, 2, 'Volkswagen Jetta GLI 2.0 TSI',   'EA888 Gen 3',           'Stage 2 com downpipe inox, blow-off e freios upgrade',  'em_montagem'),
+  (6, 2, 'Chevrolet Vectra Challenge 2002','2.2 MPFI 16V',          'Suspensão esportiva e preparação aspirada leve',        'planejando'),
+  (7, 2, 'Volkswagen Gol 2003',            'AP 1.6 8v',             'Projeto clássico AP turbo para arrancada e rua',        'em_montagem'),
+  (8, 2, 'Ford Del Rey Ghia',              'AP 1.8 8v',             'Sleeper clássico com comando bravo e injeção acertada', 'concluido');
 
 INSERT INTO build_parts (build_id, part_id, quantity) VALUES
-  (1, 1, 1);
+  (1, 1, 1),
+  (2, 3, 1),
+  (2, 4, 1),
+  (2, 14, 1),
+  (3, 16, 1),
+  (3, 17, 1),
+  (4, 12, 1),
+  (4, 15, 1),
+  (5, 9, 1),
+  (5, 10, 1),
+  (5, 18, 1),
+  (6, 7, 1),
+  (7, 5, 1),
+  (7, 11, 1),
+  (7, 13, 1),
+  (8, 4, 1),
+  (8, 12, 1);
